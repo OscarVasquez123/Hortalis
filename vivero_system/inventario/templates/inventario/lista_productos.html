@@ -1,0 +1,58 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Inventario del Vivero</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .producto {
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        img {
+            width: 100px;
+            height: auto;
+            border-radius: 5px;
+        }
+        .poco-stock {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Productos del Vivero</h1>
+
+    {% for producto in productos %}
+        <div class="producto">
+            {% if producto.imagen %}
+                <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}">
+            {% else %}
+                <img src="{% static 'inventario/mandarino.png' %}" alt="Sin imagen">
+            {% endif %}
+            <div>
+                <strong>{{ producto.nombre }}</strong><br>
+                Tipo: {{ producto.get_tipo_display }}<br>
+                Categoría: {{ producto.categoria.nombre }}<br>
+
+                {% if producto.poco_stock %}
+                    <span class="poco-stock">Cantidad: {{ producto.cantidad }} (¡Poco stock!)</span><br>
+                {% else %}
+                    Cantidad: {{ producto.cantidad }}<br>
+                {% endif %}
+
+                Precio: ${{ producto.precio }}
+            </div>
+        </div>
+    {% empty %}
+        <p>No hay productos registrados.</p>
+    {% endfor %}
+</body>
+</html>
