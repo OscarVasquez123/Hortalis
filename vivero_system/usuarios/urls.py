@@ -8,6 +8,7 @@ from .views import (
     ConfirmarCodigoAPIView,
     SolicitarRecuperacionAPIView,
     ConfirmarRecuperacionAPIView,  
+    MisViverosAPIView,
 )
 
 router = DefaultRouter()
@@ -33,4 +34,8 @@ urlpatterns = [
 
     # Incluimos el router (por si luego hay viewsets)
     path("", include(router.urls)),
+
+    #viveros
+    path("mis-viveros/", MisViverosAPIView.as_view(), name="mis-viveros"),
+
 ]

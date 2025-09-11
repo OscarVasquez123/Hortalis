@@ -1,20 +1,35 @@
 // src/pages/Login.jsx
 import React, { useState } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 export default function Login({ onLogin }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [mensaje, setMensaje] = useState("");
+  const navigate = useNavigate(); // 👈 aquí
 
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      const res = await axios.post("http://127.0.0.1:8000/api/auth/login/", { email, password });
+      const res = await axios.post("http://127.0.0.1:8000/api/auth/login/", { 
+        email, 
+        password 
+      });
+
+      // guardar tokens
       localStorage.setItem("accessToken", res.data.access);
       localStorage.setItem("refreshToken", res.data.refresh);
+
       setMensaje("¡Inicio de sesión exitoso!");
+
       if (onLogin) onLogin(res.data);
+
+      // 👇 Redirigir al panel (ajusta la ruta a la que quieras)
+      setTimeout(() => {
+        navigate("/panel");
+      }, 1000);
+
     } catch (err) {
       setMensaje(err.response?.data?.detail || "Error al iniciar sesión");
     }
@@ -52,7 +67,6 @@ export default function Login({ onLogin }) {
           </button>
         </form>
 
-        {/* Mensajes de error o éxito */}
         {mensaje && (
           <p
             className={`mt-4 text-center font-medium ${
@@ -65,7 +79,6 @@ export default function Login({ onLogin }) {
           </p>
         )}
 
-        {/* Enlace para recuperación de contraseña */}
         <p className="mt-4 text-center">
           <a href="/password-reset/request" className="text-green-600 hover:underline">
             ¿Olvidaste tu contraseña?

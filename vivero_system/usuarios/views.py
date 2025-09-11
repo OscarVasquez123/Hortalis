@@ -1,5 +1,7 @@
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.views import APIView
 from django.contrib.auth import get_user_model
 from django.core.mail import send_mail
 from django.utils.crypto import get_random_string
@@ -8,7 +10,7 @@ from .serializers import (
     ConfirmarCodigoSerializer, SolicitudAccesoSerializer,
     SolicitarRecuperacionSerializer, ConfirmarRecuperacionSerializer
 )
-from .models import CodigoRecuperacion, SolicitudAcceso
+from .models import CodigoRecuperacion, SolicitudAcceso, Vivero
 
 
 Usuario = get_user_model()
@@ -144,7 +146,20 @@ class ConfirmarRecuperacionAPIView(generics.GenericAPIView):
 
         usuario = ser.save()
 
-        # ✅ Marcar el código como usado (buena práctica)
+        # Marcar el código como usado
         CodigoRecuperacion.objects.filter(usuario=usuario).delete()
 
         return Response({"detail": "Contraseña cambiada con éxito"})
+
+
+# --- Endpoint para obtener los viveros del usuario logueado ---
+class MisViverosAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        usuario = request.user
+        # Viveros donde el usuario es dueño o está asociado
+        viveros = Vivero.objects.filter(dueno=usuario) | Vivero.objects.filter(usuarios=usuario)
+        # Eliminamos duplicados y retornamos solo id y nombre
+        data = [{"id": v.id, "nombre": v.nombre} for v in viveros.distinct()]
+        return Response(data)

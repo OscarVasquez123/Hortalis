@@ -1,5 +1,6 @@
 from rest_framework import serializers
-from .models import Producto, Categoria
+from .models import Producto, Categoria, Vivero
+
 
 class CategoriaSerializer(serializers.ModelSerializer):
     class Meta:
@@ -29,3 +30,10 @@ class ProductoSerializer(serializers.ModelSerializer):
             'categoria',
             'categoria_id'
         ]
+
+
+# 🔥 NUEVO SERIALIZER PARA VIVERO
+class ViveroSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Vivero
+        fields = "__all__"

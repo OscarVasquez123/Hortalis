@@ -8,7 +8,7 @@ export default function PasswordResetConfirm() {
   const [codigo, setCodigo] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [mensaje, setMensaje] = useState("");
-  const navigate = useNavigate(); // ✅ Inicializa navigate
+  const navigate = useNavigate(); 
 
 
 
